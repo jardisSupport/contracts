@@ -28,7 +28,7 @@ This package provides all interface contracts for the Jardis ecosystem in a sing
 | `Filesystem` | 6 | Filesystem (Reader/Writer/Service), FileInfo + Exception |
 | `Http` | 1 | HttpService (since 2.19: ready-made get/delete/head/post/put/patch for domain code, PSR-7 responses) |
 | `Identity` | 12 | **Deprecated since 2.11** — User/Tenant/Membership/Group/Invitation entity contracts, UserStatus (enum), and the six store ports (User, Tenant, Membership, Group, GroupMember, Invitation) |
-| `Kernel` | 12 | DomainKernel (15 accessors, since 2.19 incl. `http()` and `mail()`), ContextResponse, DomainResponse, EventScope, ResponseStatus, GeneratedContextInterface (marker), ConcurrencyConflictExceptionInterface, ValidationExceptionInterface, AccessDeniedExceptionInterface (deprecated since 2.17.0), ReportedFailureExceptionInterface, OutcomeInterface, AnswerableOutcomeInterface |
+| `Kernel` | 13 | DomainKernel (15 accessors, since 2.19 incl. `http()` and `mail()`), ContextResponse, DomainResponse, EventScope, ResponseStatus, GeneratedContextInterface (marker), ConcurrencyConflictExceptionInterface, ValidationExceptionInterface, AccessDeniedExceptionInterface (deprecated since 2.17.0), ReportedFailureExceptionInterface, OutcomeInterface, AnswerableOutcomeInterface, DomainEventInterface |
 | `Mailer` | 5 | Mailer, MailMessage, MailTransport + Exception; since 2.19: MailService (`sendMail()`) |
 | `Messaging` | 10 | Publisher, Consumer, MessageHandler + Exceptions |
 | `Repository` | 6 | Generic CRUD, PkStrategy, Exceptions (Persist, RecordNotFound, UniqueViolation, TransientConflict) |
@@ -37,7 +37,7 @@ This package provides all interface contracts for the Jardis ecosystem in a sing
 | `Validation` | 4 | Validator, ValueValidator, MissingValueValidator (marker), ValidationResult (errors + `kinds` tree: `missing`\|`invalid`; `toFields()` flat findings) |
 | `Workflow` | 8 | Workflow engine + orchestration (Workflow, Builder, NodeBuilder, Config, Context, Result, Chain, AggregateResponse) — **deprecated seit 2.12.0, Ersatz `jardissupport/workflow` 4.0** (nur die 7 `Workflow*Interface`; `AggregateResponse` bleibt) — 7 named transitions: `onSuccess`, `onFail`, `onTimeout`, `onSkip`, `onCancel`, `onEvent`, `onExit` |
 
-**130 contracts** across 19 domains.
+**131 contracts** across 19 domains.
 
 ---
 
@@ -124,6 +124,16 @@ answer of a use case is built from: `response(): object`, `errors(): list<string
 `jardissupport/workflow` (`ProcessOutcome`) implements it, `jardissupport/response` (the answer
 closures) reads it - neither knows the other. A separate interface, because a method added to
 `OutcomeInterface` would break every implementor.
+
+### `DomainEventInterface` (additive)
+
+`JardisSupport\Contract\Kernel\DomainEventInterface` is an event a domain announces to the outside, in a
+form a transport can serialize, in four methods: `eventName(): string` (stable business name),
+`eventId(): string` (identifier of this one occurrence), `occurredAt(): \DateTimeImmutable` and
+`payload(): array<string, mixed>` (the business fields only, without the three standard fields). A package
+that produces events and a package that carries them somewhere else meet here without knowing each other.
+New, additive interface beside `DomainResponseInterface::getEvents()`, which still hands out plain objects -
+no method was added to a published interface.
 
 ### `GeneratedContextInterface` marker
 
