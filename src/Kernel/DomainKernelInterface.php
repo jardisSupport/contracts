@@ -85,15 +85,13 @@ interface DomainKernelInterface
     public function eventDispatcher(): ?EventDispatcherInterface;
 
     /**
-     * Gets the event listener registry for self-registering event routers.
+     * Gets the event listener registry.
      *
      * Paired with eventDispatcher(): implementations back both accessors with
      * the same underlying provider instance — one PSR-14 dispatcher (send),
-     * one registry (add listeners). Generated `{Agg}EventRouter` scaffolds use
-     * it to register themselves on the domain facade's constructor, so a
-     * fresh build carries new routers automatically without any Application
-     * wiring. Nullable like every other service: without a registry, event
-     * routing stays inactive rather than failing.
+     * one registry (add listeners). Nullable like every other service:
+     * without a registry, listener registration stays inactive rather than
+     * failing.
      *
      * @return EventListenerRegistryInterface|null Registry or null if event routing is not configured
      */
